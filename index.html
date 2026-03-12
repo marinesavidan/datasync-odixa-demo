@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataSync Pro — Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f0f2f5;
+      color: #333;
+      min-height: 100vh;
+    }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      background: #1a1a2e;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    /* ❌ N1 — logo quasi invisible : texte presque identique au fond */
+    .navbar .logo {
+      color: #1e1e35;
+      font-size: 22px;
+      font-weight: bold;
+    }
+    .navbar .nav-links {
+      display: flex;
+      gap: 8px;
+    }
+    .navbar .nav-links a {
+      color: #ccc;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 4px;
+    }
+    .navbar .nav-links a.active { background: #e94560; color: white; }
+    /* ❌ N4 — "Upgrade" styliquement identique aux liens de nav alors que c'est une CTA primaire */
+    .navbar .btn-upgrade {
+      background: #e94560;
+      color: white;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* ===== LAYOUT ===== */
+    .layout { display: flex; min-height: calc(100vh - 50px); }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: 200px;
+      background: #fff;
+      border-right: 1px solid #e0e0e0;
+      padding: 16px 0;
+      flex-shrink: 0;
+    }
+    /* ❌ N1 — section title en 9px, totalement illisible */
+    .sidebar .section-title {
+      font-size: 9px;
+      color: #bbb;
+      text-transform: uppercase;
+      padding: 0 16px;
+      margin-bottom: 4px;
+      letter-spacing: 1px;
+    }
+    .sidebar ul { list-style: none; margin-bottom: 24px; }
+    .sidebar ul li a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      color: #555;
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .sidebar ul li a:hover { background: #f5f5f5; }
+    .sidebar ul li a.active { background: #fff0f3; color: #e94560; font-weight: 600; }
+    /* ❌ N6 — icônes sans aucun label ni tooltip */
+    .sidebar .icon-only {
+      display: flex;
+      gap: 4px;
+      padding: 8px 16px;
+    }
+    .sidebar .icon-only button {
+      width: 30px; height: 30px;
+      background: #f0f0f0;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    /* ===== MAIN ===== */
+    .main { flex: 1; padding: 24px; overflow: auto; }
+
+    /* ===== PAGE HEADER ===== */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    /* ❌ N1 — h1 en 13px gris clair, moins visible que le corps du texte */
+    .page-header h1 { font-size: 13px; color: #999; font-weight: normal; }
+    .page-header .actions { display: flex; gap: 6px; }
+
+    /* ❌ N4 — 3 styles de bouton pour des actions de même niveau */
+    .btn-primary {
+      background: #e94560; color: white;
+      border: none; padding: 8px 16px;
+      border-radius: 4px; font-size: 13px; cursor: pointer;
+    }
+    .btn-secondary {
+      background: white; color: #333;
+      border: 2px solid #e94560;
+      padding: 8px 16px; border-radius: 20px; /* rayon différent */
+      font-size: 13px; cursor: pointer;
+    }
+    .btn-tertiary {
+      background: #1a1a2e; color: #ccc;
+      border: none; padding: 7px 14px;
+      border-radius: 2px; /* encore différent */
+      font-size: 11px; cursor: pointer;
+    }
+
+    /* ===== KPI CARDS ===== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: white; border-radius: 8px;
+      padding: 16px; border: 1px solid #e0e0e0;
+    }
+    .kpi-card .label { font-size: 11px; color: #aaa; margin-bottom: 6px; }
+    .kpi-card .value { font-size: 28px; font-weight: bold; color: #1a1a2e; }
+    /* ❌ N1 — delta quasi invisible sur fond blanc */
+    .kpi-card .delta { font-size: 11px; color: #c8d0d5; margin-top: 4px; }
+    .kpi-card.warning { background: #fff8e1; border-color: #ffecb3; }
+    /* ❌ N8 — une carte en bordeaux sans justification visuelle */
+    .kpi-card.critical { background: #b71c1c; }
+    .kpi-card.critical .label { color: #ef9a9a; }
+    .kpi-card.critical .value { color: white; }
+    .kpi-card.critical .delta { color: #ff8a80; }
+
+    /* ===== TABLE + FORM ROW ===== */
+    .content-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .table-card {
+      background: white; border-radius: 8px;
+      border: 1px solid #e0e0e0; overflow: hidden;
+    }
+    .table-card .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 16px; border-bottom: 1px solid #e0e0e0;
+    }
+    .table-card .card-title { font-size: 14px; font-weight: 600; }
+    /* ❌ N7 — aucun filtre, tri ou recherche */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead tr { background: #fafafa; }
+    th {
+      padding: 10px 14px; text-align: left;
+      font-weight: 500; color: #888;
+      border-bottom: 1px solid #e0e0e0;
+      font-size: 11px; text-transform: uppercase;
+    }
+    td { padding: 10px 14px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+    /* ❌ N2 — statuts techniques incompréhensibles (PROC, ERR_NET, Q_HOLD) */
+    .badge-proc  { background: #e3f2fd; color: #1565c0; }
+    .badge-err   { background: #ffebee; color: #c62828; }
+    .badge-hold  { background: #f3e5f5; color: #6a1b9a; }
+    .badge-ok    { background: #e8f5e9; color: #2e7d32; }
+
+    /* ❌ N3 — bouton "Delete" sans confirmation, directement dans la ligne */
+    .btn-delete {
+      background: #e53935; color: white;
+      border: none; padding: 4px 10px;
+      border-radius: 3px; font-size: 11px; cursor: pointer;
+    }
+    .btn-edit {
+      background: none; border: 1px solid #ccc;
+      padding: 4px 10px; border-radius: 3px;
+      font-size: 11px; cursor: pointer;
+    }
+    .actions-cell { white-space: nowrap; display: flex; gap: 4px; }
+
+    /* ===== WIDGET FORM ===== */
+    .widget-card {
+      background: white; border-radius: 8px;
+      border: 1px solid #e0e0e0; padding: 16px;
+    }
+    .widget-card .card-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+    /* ❌ N8 + N3 — formulaire sans hiérarchie, placeholder en guise de label */
+    .form-chaos label { display: block; font-size: 12px; color: #777; margin-top: 12px; }
+    .form-chaos input,
+    .form-chaos select {
+      width: 100%; padding: 6px 8px;
+      border: 1px solid #ddd; border-radius: 3px; font-size: 13px; margin-top: 2px;
+    }
+    /* ❌ N1 — état focus invisible */
+    .form-chaos input:focus, .form-chaos select:focus { outline: none; border-color: #ddd; }
+    /* ❌ N2 — message d'erreur cryptique */
+    .form-error { font-size: 10px; color: #e53935; margin-top: 2px; }
+    /* ❌ N4 — bouton vert incohérent avec le reste de l'UI */
+    .btn-submit {
+      width: 100%; margin-top: 16px;
+      background: #4caf50; color: white;
+      border: none; padding: 9px;
+      border-radius: 3px; font-size: 13px; cursor: pointer;
+    }
+
+    /* ===== BOTTOM ROW ===== */
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    /* ❌ N1 — barres du graphe quasi identiques au fond gris clair */
+    .chart-bar-wrap {
+      display: flex; align-items: flex-end; gap: 6px;
+      height: 80px; padding: 8px 0;
+    }
+    .bar-col { display: flex; flex-direction: column; align-items: center; flex: 1; }
+    .bar { width: 100%; border-radius: 3px 3px 0 0; }
+    /* ❌ N1 — labels d'axe trop clairs */
+    .bar-label { font-size: 9px; text-align: center; color: #bbb; margin-top: 4px; }
+
+    /* ❌ N8 — alertes non triées par priorité, pas de possibilité d'acquitter */
+    .alert-item {
+      padding: 10px 12px; font-size: 12px;
+      border-left: 3px solid; margin-bottom: 6px;
+      border-radius: 0 4px 4px 0;
+    }
+    .alert-item.info   { background: #e3f2fd; border-color: #2196f3; color: #0d47a1; }
+    .alert-item.warn   { background: #fff3e0; border-color: #ff9800; color: #e65100; }
+    .alert-item.danger { background: #ffebee; border-color: #f44336; color: #b71c1c; }
+    /* ❌ N2 — titres d'alerte en jargon technique */
+    .alert-title { font-weight: 700; margin-bottom: 2px; }
+
+    /* ===== FOOTER ===== */
+    .app-footer {
+      background: #fff; border-top: 1px solid #e0e0e0;
+      padding: 10px 24px;
+      display: flex; justify-content: space-between;
+      font-size: 10px; color: #bbb;
+    }
+    /* ❌ N8 — lien "Aide" en orange flashy, incohérent */
+    .app-footer a { color: #ff6f00; font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <span class="logo">DataSync Pro</span>
+  <div class="nav-links">
+    <a href="#" class="active">Dashboard</a>
+    <a href="#">Pipelines</a>
+    <a href="#">Reports</a>
+    <a href="#">Admin</a>
+  </div>
+  <button class="btn-upgrade">Upgrade</button>
+</nav>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <p class="section-title">Main</p>
+    <ul>
+      <li><a href="#" class="active">📊 Overview</a></li>
+      <li><a href="#">🔗 Connectors</a></li>
+      <li><a href="#">📁 Datasets</a></li>
+      <li><a href="#">⚙️ Settings</a></li>
+    </ul>
+    <p class="section-title">Tools</p>
+    <!-- ❌ N6 — icônes sans label ni tooltip -->
+    <div class="icon-only">
+      <button>🔔</button>
+      <button>📤</button>
+      <button>🗑️</button>
+      <button>🔑</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <h1>overview / live dashboard</h1>
+      <div class="actions">
+        <button class="btn-primary">+ New Sync</button>
+        <button class="btn-secondary">Export</button>
+        <button class="btn-tertiary">REFRESH DATA</button>
+      </div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="label">Total Records</div>
+        <div class="value">1,284,039</div>
+        <div class="delta">▲ 0.3% vs yesterday</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">Active Pipelines</div>
+        <div class="value">47</div>
+        <div class="delta">▼ 2 since last run</div>
+      </div>
+      <div class="kpi-card warning">
+        <div class="label">Avg. Latency (ms)</div>
+        <div class="value">3,842</div>
+        <div class="delta">▲ +12% — check cfg</div>
+      </div>
+      <div class="kpi-card critical">
+        <div class="label">ERR_COUNT_TOT</div>
+        <div class="value">214</div>
+        <div class="delta">▲ +89 in 1h</div>
+      </div>
+    </div>
+
+    <!-- TABLE + FORM -->
+    <div class="content-row">
+      <div class="table-card">
+        <div class="card-header">
+          <span class="card-title">Recent Sync Jobs</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Job ID</th>
+              <th>Source</th>
+              <th>Destination</th>
+              <th>Status</th>
+              <th>Records</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>#JB-00419</td><td>PostgreSQL</td><td>BigQuery</td>
+              <td><span class="badge badge-proc">PROC</span></td>
+              <td>48,291</td>
+              <td><div class="actions-cell"><button class="btn-edit">Edit</button><button class="btn-delete">Delete</button></div></td>
+            </tr>
+            <tr>
+              <td>#JB-00418</td><td>Salesforce</td><td>Snowflake</td>
+              <td><span class="badge badge-err">ERR_NET</span></td>
+              <td>—</td>
+              <td><div class="actions-cell"><button class="btn-edit">Edit</button><button class="btn-delete">Delete</button></div></td>
+            </tr>
+            <tr>
+              <td>#JB-00417</td><td>MySQL</td><td>Redshift</td>
+              <td><span class="badge badge-ok">OK</span></td>
+              <td>12,009</td>
+              <td><div class="actions-cell"><button class="btn-edit">Edit</button><button class="btn-delete">Delete</button></div></td>
+            </tr>
+            <tr>
+              <td>#JB-00416</td><td>MongoDB</td><td>BigQuery</td>
+              <td><span class="badge badge-hold">Q_HOLD</span></td>
+              <td>0</td>
+              <td><div class="actions-cell"><button class="btn-edit">Edit</button><button class="btn-delete">Delete</button></div></td>
+            </tr>
+            <tr>
+              <td>#JB-00415</td><td>Stripe</td><td>Warehouse</td>
+              <td><span class="badge badge-ok">OK</span></td>
+              <td>5,482</td>
+              <td><div class="actions-cell"><button class="btn-edit">Edit</button><button class="btn-delete">Delete</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- FORM WIDGET -->
+      <div class="widget-card">
+        <div class="card-title">Quick Connector Setup</div>
+        <form class="form-chaos">
+          <input type="text" placeholder="conn_name *" />
+          <div class="form-error">ERR: FIELD_REQUIRED_001</div>
+
+          <label>Type</label>
+          <select>
+            <option>-- select --</option>
+            <option>PostgreSQL</option>
+            <option>MySQL</option>
+            <option>MongoDB</option>
+          </select>
+
+          <input type="text" placeholder="host:port" style="margin-top:10px;" />
+          <input type="text" placeholder="DB_PASS" style="margin-top:4px;" />
+
+          <label>Refresh interval</label>
+          <select>
+            <option>cron:*/5 * * * *</option>
+            <option>cron:0 * * * *</option>
+            <option>cron:0 0 * * *</option>
+          </select>
+
+          <input type="text" placeholder="schema.table (opt.)" style="margin-top:8px;" />
+
+          <button class="btn-submit" type="button">INIT_CONN</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW -->
+    <div class="bottom-row">
+
+      <!-- GRAPHE -->
+      <div class="table-card" style="padding:16px;">
+        <div class="card-title" style="margin-bottom:8px;">Throughput (last 7 days)</div>
+        <div class="chart-bar-wrap">
+          <div class="bar-col"><div class="bar" style="height:35%;background:#d0d4d8;"></div><div class="bar-label">Mon</div></div>
+          <div class="bar-col"><div class="bar" style="height:60%;background:#c8cdd2;"></div><div class="bar-label">Tue</div></div>
+          <div class="bar-col"><div class="bar" style="height:45%;background:#cfd3d7;"></div><div class="bar-label">Wed</div></div>
+          <div class="bar-col"><div class="bar" style="height:80%;background:#bfc4c9;"></div><div class="bar-label">Thu</div></div>
+          <div class="bar-col"><div class="bar" style="height:55%;background:#c5cacf;"></div><div class="bar-label">Fri</div></div>
+          <div class="bar-col"><div class="bar" style="height:30%;background:#d3d7db;"></div><div class="bar-label">Sat</div></div>
+          <div class="bar-col"><div class="bar" style="height:20%;background:#dadde0;"></div><div class="bar-label">Sun</div></div>
+        </div>
+        <!-- ❌ N1 — pas de légende, pas d'axe Y, pas d'unité -->
+      </div>
+
+      <!-- ALERTES -->
+      <div class="widget-card">
+        <div class="card-title">System Alerts</div>
+        <div class="alert-item info">
+          <div class="alert-title">PKT_LOSS_DETECTED</div>
+          <div>Connector #14 reporting intermittent packet loss on eth0:1</div>
+        </div>
+        <div class="alert-item warn">
+          <div class="alert-title">MEM_THRESH_WARN</div>
+          <div>Worker node nw-03 at 87% heap usage. GC pressure elevated.</div>
+        </div>
+        <div class="alert-item danger">
+          <div class="alert-title">SYNC_ABORT_FATAL</div>
+          <div>Job #JB-00418 terminated: ETIMEDOUT after 3 retries. Manual intervention req.</div>
+        </div>
+        <!-- ❌ N3 — pas de bouton pour acquitter les alertes -->
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- FOOTER -->
+<footer class="app-footer">
+  <span>DataSync Pro v2.4.1-beta © 2024 Acme Corp. All rights reserved.</span>
+  <span>Logged in as: admin@acme.io | Session: XK9-4F2 | <a href="#">Aide</a></span>
+</footer>
+
+</body>
+</html>
